@@ -21,6 +21,10 @@ app.use('/api', (_req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 });
+app.get('/api/health', (_req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ status: ready ? 'ok' : 'unavailable' });
+});
 app.use(rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 300,
@@ -37,10 +41,6 @@ app.use((req, res, next) => {
 
 app.use('/api/auth', express.json({ limit: '32kb' }), authRoutes);
 app.use('/api/applications', applicationRoutes);
-app.get('/api/health', (_req, res) => {
-  const ready = mongoose.connection.readyState === 1;
-  res.status(ready ? 200 : 503).json({ status: ready ? 'ok' : 'unavailable' });
-});
 if (process.env.SERVE_FRONTEND === '1') {
   const dist = fileURLToPath(new URL('../dist/', import.meta.url));
   const indexPage = join(dist, 'index.html');
