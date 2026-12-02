@@ -1,0 +1,9 @@
+Activity 8 baseline — original API, isolated seeded MongoDB
+Login HTTP status: 200 | token in response: true
+Student record has internal note: true
+Student record contains raw phone and CNIC fields: true true
+Second student’s seed record appears for primary student: true
+Owner detail endpoint HTTP status: 404
+Server logout HTTP status: 404 | prior credential still authenticates: 200
+Malformed JSON HTTP status: 500
+Whitespace CGPA HTTP status: 201 | stored CGPA: 0.00 | attachment persisted: false

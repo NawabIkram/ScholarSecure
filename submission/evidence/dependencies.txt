@@ -1,0 +1,10 @@
+Initial audit
+Frontend and build tools: 4 findings (3 moderate, 1 high).
+Backend: 3 findings (2 high, 1 critical).
+
+Final audit
+Frontend and build tool dependencies
+found 0 vulnerabilities
+
+Backend dependencies
+found 0 vulnerabilities

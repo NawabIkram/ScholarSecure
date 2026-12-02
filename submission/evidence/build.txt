@@ -1,0 +1,14 @@
+
+> scholarsecure@1.0.0 build
+> vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 1584 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.72 kB │ gzip:  0.42 kB
+dist/assets/index-CkIK6LPA.css   22.98 kB │ gzip:  5.57 kB
+dist/assets/index-BVShQ716.js   217.17 kB │ gzip: 69.02 kB
+
+✓ built in 838ms

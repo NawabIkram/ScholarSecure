@@ -1,0 +1,14 @@
+
+> scholarsecure@1.0.0 test:browser
+> node tests/browser.mjs
+
+B01 PASS — Home navigation opens the WSES dashboard; authentication ranks first with 32 of 40.
+B02 PASS — Anonymous Apply route redirects; empty login is rejected; helper reports Weak, Moderate and Strong.
+B03 PASS — Session survives refresh, wrong-role route redirects, and the browser exposes neither profile nor JWT to Web Storage or page scripts.
+B04 PASS — Empty application, unsupported extension and oversized file produce visible validation messages.
+B05 PASS — Student submitted APP-1009 with a supporting document and the form cleared.
+B06 PASS — Tracking returns the new record and displays markup as text, without creating an HTML element.
+B07 PASS — Officer downloaded the attachment, verified it and approved the application.
+B08 PASS — The student sees the persisted decision and verification; the protected route redirects after logout.
+
+8 browser checks passed.

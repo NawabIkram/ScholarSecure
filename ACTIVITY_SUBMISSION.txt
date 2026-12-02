@@ -1,0 +1,8 @@
+ScholarSecure — Updated semester project submission
+
+Muhammad Uzair — 23F-3032
+Ikram Ali — 23F-3064
+
+Start at submission/README.md. It links to Activities 1–7, Final Activity 8,
+and the evidence collected from the local integrated application.
+Run and verification instructions are in README.md.

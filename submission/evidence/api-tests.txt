@@ -1,0 +1,51 @@
+
+> scholarsecure@1.0.0 test:backend
+> node tests/security.mjs
+
+S01 PASS — Anonymous access
+  Expected: 401 for protected list
+  Actual:   401
+S02 PASS — Modified JWT
+  Expected: 401 when a JWT signature byte changes
+  Actual:   401
+S03 PASS — Role permissions
+  Expected: 403 for student decision and officer submission
+  Actual:   403, 403
+S04 PASS — Record identifier isolation
+  Expected: Owner 200, different student 404, absent from other student list
+  Actual:   200, 404, absent
+S05 PASS — Logout and session invalidation
+  Expected: 204 followed by 401 for the same cookie
+  Actual:   204, 401
+S06 PASS — Required, long and unexpected input
+  Expected: 400 for each invalid application and malformed JSON
+  Actual:   400, 400, 400, 400, 400, 400
+S07 PASS — Submission and literal markup persistence
+  Expected: 201 with PDF; owner detail returns unchanged literal text
+  Actual:   201, 200, literal text and document metadata saved
+S08 PASS — Unexpected database query value
+  Expected: 400 for object email or nonstandard reference
+  Actual:   400, 400
+S09 PASS — Attachment type and size
+  Expected: 400 for unsupported, mismatched and oversized documents
+  Actual:   400, 400, 400
+S10 PASS — Student response minimization
+  Expected: Masked phone and CNIC with no internal fields or attachment bytes
+  Actual:   Masked contact fields; internal fields absent; session uses HttpOnly cookie
+S11 PASS — Document download boundaries
+  Expected: Owner and officer can download; another student receives 404
+  Actual:   200, 200, 404; bytes match; download forced
+S12 PASS — Officer decision and document verification
+  Expected: Officer changes persist; student document update returns 403
+  Actual:   403, 200, 200, 200; Approved and Verified in the student record
+S13 PASS — Concurrent application references
+  Expected: Four parallel creates succeed with distinct references
+  Actual:   Four 201 responses and four unique references
+S14 PASS — Content type and request limits
+  Expected: Non-JSON mutation 415; excessive body 413
+  Actual:   415, 413
+S15 PASS — Invalid and missing officer updates
+  Expected: 400 for unsupported status, 404 for absent reference
+  Actual:   400, 404
+
+15/15 API checks passed.

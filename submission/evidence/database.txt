@@ -1,0 +1,7 @@
+{
+  demoUsers: 4,
+  allPasswordsBcrypt: true,
+  sessionTtlIndex: true,
+  distinctOwnersForSeedRecords: 3,
+  recordsWithStoredAttachment: 2
+}
