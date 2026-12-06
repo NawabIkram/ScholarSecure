@@ -10,13 +10,25 @@ import authRoutes from './routes/auth.js';
 import applicationRoutes from './routes/applications.js';
 import Application from './models/Application.js';
 import Counter from './models/Counter.js';
+import GoogleChallenge from './models/GoogleChallenge.js';
 import Session from './models/Session.js';
 import User from './models/User.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(helmet());
+const googleIdentity = 'https://accounts.google.com/gsi/';
+app.use(helmet({
+  crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+  contentSecurityPolicy: {
+    directives: {
+      scriptSrc: ["'self'", `${googleIdentity}client`],
+      styleSrc: ["'self'", 'https:', "'unsafe-inline'", `${googleIdentity}style`],
+      connectSrc: ["'self'", googleIdentity],
+      frameSrc: [googleIdentity],
+    },
+  },
+}));
 app.use('/api', (_req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
@@ -67,7 +79,7 @@ async function start() {
   }
 
   await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
-  await Promise.all([Application.init(), Counter.init(), Session.init(), User.init()]);
+  await Promise.all([Application.init(), Counter.init(), GoogleChallenge.init(), Session.init(), User.init()]);
 
   // Retain existing sequential references while leaving future allocations atomic.
   const [highest] = await Application.aggregate([

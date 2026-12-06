@@ -8,9 +8,10 @@ export function clearLegacyStorage() {
   }
 }
 
-async function request(endpoint, { method = 'GET', body, redirectOnUnauthorized = true } = {}) {
+async function request(endpoint, { method = 'GET', body, redirectOnUnauthorized = true, signal } = {}) {
   const response = await fetch(`/api${endpoint}`, {
     method,
+    signal,
     headers: method === 'GET' ? undefined : { 'Content-Type': 'application/json' },
     body: method === 'GET' ? undefined : JSON.stringify(body || {}),
   });
@@ -30,12 +31,28 @@ async function request(endpoint, { method = 'GET', body, redirectOnUnauthorized 
   return data;
 }
 
-export async function loginAPI(email, password) {
-  const data = await request('/auth/login', {
-    method: 'POST', body: { email, password }, redirectOnUnauthorized: false,
+async function authenticateWith(endpoint, body) {
+  const data = await request(endpoint, {
+    method: 'POST', body, redirectOnUnauthorized: false,
   });
   currentUser = data.user;
   return currentUser;
+}
+
+export function loginAPI(email, password) {
+  return authenticateWith('/auth/login', { email, password });
+}
+
+export function signupAPI(name, email, password) {
+  return authenticateWith('/auth/signup', { name, email, password });
+}
+
+export function googleConfigAPI(signal) {
+  return request('/auth/google/config', { redirectOnUnauthorized: false, signal });
+}
+
+export function googleLoginAPI(credential) {
+  return authenticateWith('/auth/google', { credential });
 }
 
 export async function fetchCurrentUser() {

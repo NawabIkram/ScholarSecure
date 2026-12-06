@@ -29,6 +29,14 @@ In a second terminal, run `npm run dev` and open **http://localhost:5173**. The 
 
 To run a built copy, execute `npm run build` and start Express with `SERVE_FRONTEND=1 npm run server` in the configured server terminal. Open **http://127.0.0.1:5000**. A shared-host deployment needs the UI and its API on the same HTTPS origin. Production mode sets the session cookie's Secure flag. Keep the demo accounts and seed routine in a local demo database.
 
+## Student signup
+
+Open `/signup` to create a student account with email and a password. The password must contain at least 12 characters and fit within bcrypt's 72-byte UTF-8 limit. Students can then sign in at `/login`.
+
+To enable Google on both pages, create a Google OAuth client of type **Web application**. Add the frontend origin under **Authorized JavaScript origins**, such as `https://scholarsecure.vercel.app` for production. For local Vite development, add `http://localhost` and `http://localhost:5173`, then open the app using `localhost`. Set `GOOGLE_CLIENT_ID` to that client ID in `server/.env` locally or in Railway's API service variables for production. The Google button uses a popup and the server verifies the ID token against this client ID. [Google Identity Services setup](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
+
+Google accounts and password accounts use their original sign-in method. If an address is already in use, registration with the other method is blocked. An unset `GOOGLE_CLIENT_ID` leaves email signup and login available.
+
 ## Demo accounts
 
 | Role | Email | Password |
@@ -48,8 +56,11 @@ npm run test:backend
 npx playwright install chromium
 npm run test:browser
 npm run build
+npm run test:signup
 ```
 
 The test suites add synthetic records. Use a dedicated local database. Set `SCHOLARSECURE_TEST_URL` and `SCHOLARSECURE_BROWSER_URL` to override the default local ports. Set `SCHOLARSECURE_EVIDENCE` to write browser screenshots to a different directory.
+
+The signup suite starts its own API against a temporary database name on the local MongoDB server. Set `MONGODB_URI` to use a different local MongoDB port. It verifies real session and token validation code with synthetic Google credentials, and replaces the Google widget in Chromium to exercise both signup and returning sign-in.
 
 The [final activity report](submission/FINAL_ACTIVITY_8.md) and [submission index](submission/README.md) contain the final results, evidence and updated Activities 1–7. The [security specification](SECURITY_AUTH_SPECIFICATION.md) documents authentication and failure behavior.

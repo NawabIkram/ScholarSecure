@@ -10,7 +10,8 @@
     "server": "cd server && node index.js",
     "server:seed": "cd server && node seed.js",
     "test:backend": "node tests/security.mjs",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "test:signup": "node tests/signup.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

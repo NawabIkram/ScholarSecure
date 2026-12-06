@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import Signup from './pages/Signup';
 import StudentDashboard from './pages/StudentDashboard';
 import OfficerDashboard from './pages/OfficerDashboard';
 import SubmitApplication from './pages/SubmitApplication';
@@ -33,6 +34,7 @@ export default function App() {
       <Route path="/" element={<Home />} />
       <Route path="/assessment" element={<Assessment />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
       <Route path="/dashboard" element={<ProtectedRoute role="student"><StudentDashboard /></ProtectedRoute>} />
       <Route path="/apply" element={<ProtectedRoute role="student"><SubmitApplication /></ProtectedRoute>} />
       <Route path="/applications" element={<ProtectedRoute role="student"><TrackApplications /></ProtectedRoute>} />

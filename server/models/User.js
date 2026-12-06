@@ -19,7 +19,13 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: true,
+      required() { return !this.googleSub; },
+      select: false,
+    },
+    googleSub: {
+      type: String,
+      unique: true,
+      sparse: true,
       select: false,
     },
     role: {
@@ -48,13 +54,14 @@ userSchema.pre('save', async function (next) {
 
 // Compare candidate password with stored hash
 userSchema.methods.comparePassword = async function (candidatePassword) {
-  return bcrypt.compare(candidatePassword, this.password);
+  return typeof this.password === 'string' && bcrypt.compare(candidatePassword, this.password);
 };
 
 // Never return the password hash in JSON responses
 userSchema.methods.toJSON = function () {
   const obj = this.toObject();
   delete obj.password;
+  delete obj.googleSub;
   return obj;
 };
 

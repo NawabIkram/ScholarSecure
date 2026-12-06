@@ -11,10 +11,14 @@ export function profile(user) {
   return { id: user.id, name: user.name, email: user.email, role: user.role, roleLabel: user.roleLabel };
 }
 
+export function readCookie(req, name) {
+  const prefix = `${name}=`;
+  return req.headers.cookie?.split(';').map((item) => item.trim())
+    .find((item) => item.startsWith(prefix))?.slice(prefix.length);
+}
+
 export async function authenticate(req, res, next) {
-  const cookie = req.headers.cookie?.split(';').map((item) => item.trim())
-    .find((item) => item.startsWith(`${SESSION_COOKIE}=`));
-  const token = cookie?.slice(SESSION_COOKIE.length + 1);
+  const token = readCookie(req, SESSION_COOKIE);
   const reject = () => res.status(401).json({ message: 'Please sign in to continue.' });
   if (!token) return reject();
 

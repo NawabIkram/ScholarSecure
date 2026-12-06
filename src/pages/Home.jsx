@@ -26,9 +26,8 @@ export default function Home() {
               follow application progress and keep sensitive documents under controlled access.
             </p>
             <div className="hero-actions">
-              <Link to="/login" className="button button-primary">
-                Enter student portal <ArrowRight size={17} />
-              </Link>
+              <Link to="/signup" className="button button-primary">Create a student account <ArrowRight size={17} /></Link>
+              <Link to="/login" className="button button-ghost">Sign in</Link>
               <a href="#how-it-works" className="button button-ghost">See how it works</a>
             </div>
             <div className="trust-row">
