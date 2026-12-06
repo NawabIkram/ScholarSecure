@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { samplePdf } from './fixture.mjs';
+import { closedScholarship, openScholarship, samplePdf } from './fixture.mjs';
+import { getScholarshipDate, isScholarshipOpen, SCHOLARSHIPS } from '../server/scholarships.js';
 
 const base = process.env.SCHOLARSECURE_TEST_URL || 'http://127.0.0.1:5000';
 if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(base).hostname)) {
@@ -43,7 +44,7 @@ const student = await login('student@scholarsecure.demo', 'Student123!');
 const second = await login('areeba@scholarsecure.demo', 'Student123!');
 const officer = await login('officer@scholarsecure.demo', 'Officer123!');
 const valid = {
-  scholarship: 'HEC Need-Based Scholarship', studyLevel: 'Undergraduate',
+  scholarship: openScholarship, studyLevel: 'Undergraduate',
   cgpa: '3.45', statement: 'This local validation record verifies scholarship application persistence.',
 };
 const statement = 'This literal <em>coursework</em> marker should be rendered as plain text.';
@@ -177,6 +178,22 @@ await check('S15', 'Invalid and missing officer updates', '400 for unsupported s
   const missing = await patch('APP-99999999999999/status', { status: 'Approved' });
   assert.deepEqual([invalid.status, missing.status], [400, 404]);
   return '400, 404';
+});
+await check('S16', 'Inclusive scholarship deadline', 'Open through Asia/Karachi deadline and 409 for an expired submission', async () => {
+  const scholarship = SCHOLARSHIPS.find(({ title }) => title === closedScholarship);
+  const lastInstant = getScholarshipDate(new Date('2026-10-18T18:59:59.999Z'));
+  const cutoff = getScholarshipDate(new Date('2026-10-18T19:00:00.000Z'));
+  assert.deepEqual([lastInstant, cutoff], ['2026-10-18', '2026-10-19']);
+  assert.equal(isScholarshipOpen(scholarship, lastInstant), true);
+  assert.equal(isScholarshipOpen(scholarship, cutoff), false);
+  const before = await api('/applications', student);
+  const rejected = await post({ ...valid, scholarship: closedScholarship });
+  assert.equal(rejected.status, 409);
+  assert.equal(rejected.data.code, 'SCHOLARSHIP_CLOSED');
+  assert.match(rejected.data.message, /Choose an open scholarship/);
+  const after = await api('/applications', student);
+  assert.equal(after.data.length, before.data.length);
+  return 'Open at 23:59:59.999, closed at midnight; API returned 409 and created no record';
 });
 
 for (const row of results) {

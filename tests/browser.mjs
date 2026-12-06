@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { samplePdf } from './fixture.mjs';
+import { openScholarship, samplePdf, scholarshipFixtureTime } from './fixture.mjs';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
@@ -14,6 +14,7 @@ const browser = await chromium.launch(process.env.CHROMIUM_EXECUTABLE_PATH
   ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {});
 const context = await browser.newContext({ viewport: { width: 1440, height: 1040 } });
 const page = await context.newPage();
+await page.clock.setFixedTime(scholarshipFixtureTime);
 let passed = 0;
 const pass = (description) => console.log(`B${String(++passed).padStart(2, '0')} PASS — ${description}`);
 const screenshot = (name) => page.screenshot({ path: `${evidence}/${name}.png`, fullPage: true });
@@ -33,11 +34,12 @@ const statement = 'Browser certification: <em>literal evidence</em> stays plain 
 
 try {
   await page.goto(`${origin}/`);
-  await page.getByRole('link', { name: 'Exposure assessment' }).click();
-  await page.getByRole('heading', { name: 'Security exposure assessment' }).waitFor();
-  assert.match(await page.getByRole('row', { name: /Sign-in and sessions/ }).innerText(), /32 \/ 40/);
-  await screenshot('01-wses-dashboard');
-  pass('Home navigation opens the WSES dashboard; authentication ranks first with 32 of 40.');
+  await page.getByText('Example application', { exact: true }).waitFor();
+  assert.equal(await page.getByRole('link', { name: 'Exposure assessment' }).count(), 0);
+  await page.goto(`${origin}/assessment`);
+  await page.waitForURL(`${origin}/`);
+  assert.equal(await page.getByRole('heading', { name: 'Security exposure assessment' }).count(), 0);
+  pass('The example is labeled on the homepage and the former WSES URL redirects to it.');
 
   await page.goto(`${origin}/apply`);
   await page.waitForURL('**/login');
@@ -72,7 +74,7 @@ try {
   await screenshot('03-oversized-file');
   pass('Empty application, unsupported extension and oversized file produce visible validation messages.');
 
-  await page.locator('#scholarship').selectOption('HEC Need-Based Scholarship');
+  await page.locator('#scholarship').selectOption(openScholarship);
   await page.locator('#studyLevel').selectOption('Undergraduate');
   await page.locator('#cgpa').fill('3.50');
   await page.locator('#statement').fill(statement);

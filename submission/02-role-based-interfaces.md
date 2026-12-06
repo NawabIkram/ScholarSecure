@@ -4,7 +4,7 @@ The login API establishes the role using the matching MongoDB account. The serve
 
 | Operation | Anonymous | Student | Scholarship officer |
 |---|---|---|---|
-| Browse public information and WSES | Allowed | Allowed | Allowed |
+| Browse public information | Allowed | Allowed | Allowed |
 | View application list | 401 | Own records only | All records in the review queue |
 | Open a record or download its attachment | 401 | Own records only | Allowed for review |
 | Create applications | 401 | Allowed | 403 |

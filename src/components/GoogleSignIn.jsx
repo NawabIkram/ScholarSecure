@@ -37,7 +37,7 @@ export default function GoogleSignIn({ signup = false, busy, setBusy }) {
   const navigate = useNavigate();
   const container = useRef(null);
   const [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useState('loading');
+  const [available, setAvailable] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -54,6 +54,10 @@ export default function GoogleSignIn({ signup = false, busy, setBusy }) {
         if (!signal.aborted) navigate(user.role === 'officer' ? '/officer' : '/dashboard', { replace: true });
       } catch (error) {
         if (signal.aborted) return;
+        if (error.status === 503) {
+          setAvailable(false);
+          return;
+        }
         setError(error.status ? error.message : 'Google sign-in failed. Try again.');
         if (error.status === 401 || error.status === 409) setAttempt((value) => value + 1);
       } finally {
@@ -64,9 +68,8 @@ export default function GoogleSignIn({ signup = false, busy, setBusy }) {
     async function render() {
       try {
         const { clientId, nonce } = await googleConfigAPI(signal);
-        if (signal.aborted) return;
-        if (!clientId) {
-          setStatus('unavailable');
+        if (signal.aborted || !clientId) {
+          if (!signal.aborted) setAvailable(false);
           return;
         }
 
@@ -74,9 +77,9 @@ export default function GoogleSignIn({ signup = false, busy, setBusy }) {
         if (signal.aborted) return;
         google.initialize({ client_id: clientId, nonce, callback: submit });
         google.renderButton(target, { theme: 'outline', size: 'large', width: 240, text: signup ? 'signup_with' : 'signin_with' });
-        setStatus('ready');
+        setAvailable(true);
       } catch {
-        if (!signal.aborted) setStatus('failed');
+        if (!signal.aborted) setAvailable(false);
       }
     }
 
@@ -88,17 +91,9 @@ export default function GoogleSignIn({ signup = false, busy, setBusy }) {
   }, [attempt, navigate, setBusy, signup]);
 
   return (
-    <div className="google-sign-in">
+    <div className="google-sign-in" hidden={!available}>
       <div className="auth-divider">or</div>
       <div ref={container} inert={busy ? '' : undefined} />
-      {status === 'loading' && <p role="status">Loading Google sign-in…</p>}
-      {status === 'unavailable' && <p>Google sign-in is currently unavailable.</p>}
-      {status === 'failed' && (
-        <button type="button" className="auth-link" onClick={() => {
-          setStatus('loading');
-          setAttempt((value) => value + 1);
-        }}>Retry loading Google sign-in</button>
-      )}
       {busy === 'google' && <p role="status">Signing in with Google…</p>}
       {error && <div className="form-error" role="alert">{error}</div>}
     </div>

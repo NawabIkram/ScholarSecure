@@ -1,3 +1,7 @@
+export const scholarshipFixtureTime = new Date('2026-12-10T18:59:59.000Z');
+export const openScholarship = 'Digital Skills Access Scholarship';
+export const closedScholarship = 'HEC Need-Based Scholarship';
+
 export function samplePdf() {
   const content = 'BT /F1 16 Tf 72 720 Td (ScholarSecure synthetic evidence fixture) Tj ET';
   const objects = [

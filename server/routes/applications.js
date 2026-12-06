@@ -4,6 +4,7 @@ import Application from '../models/Application.js';
 import Counter from '../models/Counter.js';
 import { authenticate, authorize } from '../middleware/auth.js';
 import { parseDocument } from '../documents.js';
+import { getScholarshipDate, isScholarshipOpen, SCHOLARSHIPS, SCHOLARSHIP_CLOSED_MESSAGE } from '../scholarships.js';
 
 const router = Router();
 router.use(authenticate, authorize('student', 'officer'));
@@ -55,6 +56,11 @@ const notFound = (res) => res.status(404).json({ message: 'Application or docume
 
 router.post('/', authorize('student'), json({ limit: '7mb' }), createValidation, validate, async (req, res, next) => {
   const { scholarship, studyLevel, cgpa, statement } = req.body;
+  const offering = SCHOLARSHIPS.find(({ title }) => title === scholarship);
+  if (!isScholarshipOpen(offering, getScholarshipDate())) {
+    return res.status(409).json({ code: 'SCHOLARSHIP_CLOSED', message: SCHOLARSHIP_CLOSED_MESSAGE });
+  }
+
   let document;
   if (req.body.document !== undefined) {
     try {

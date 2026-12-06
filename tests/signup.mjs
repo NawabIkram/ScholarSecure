@@ -51,10 +51,14 @@ try {
   await Promise.race([serverReady, serverClosed.then(([code]) => { throw new Error(`API stopped with status ${code}.`); })]);
   assert.deepEqual(await (await fetch(`${origin}/api/health`)).json(), { status: 'ok' });
 
-  const password = 'registration-Test-123';
+  const password = randomBytes(36).toString('hex');
   const signupData = { name: '  Student Fixture  ', email: '  STUDENT@Example.com  ', password, role: 'officer' };
   assert.equal((await submit('signup', { ...signupData, password: 'short' })).status, 400);
-  assert.equal((await submit('signup', { ...signupData, password: '😀'.repeat(19) })).status, 400);
+  for (const path of ['signup', 'login']) {
+    const invalid = await submit(path, { ...signupData, password: '😀'.repeat(19) });
+    assert.equal(invalid.status, 400);
+    assert.match(invalid.result.message, /Your password is too long/);
+  }
   assert.equal((await submit('signup', { ...signupData, email: {} })).status, 400);
   const attempts = await Promise.all([submit('signup', signupData), submit('signup', signupData)]);
   assert.deepEqual(attempts.map(({ status }) => status).sort(), [201, 409]);

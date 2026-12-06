@@ -26,6 +26,7 @@ async function request(endpoint, { method = 'GET', body, redirectOnUnauthorized 
     }
     const error = new Error(data?.message || 'The server did not return a valid response.');
     error.status = response.status;
+    error.code = data?.code;
     throw error;
   }
   return data;
@@ -79,8 +80,8 @@ export function getCurrentUser() {
   return currentUser;
 }
 
-export function fetchApplications() {
-  return request('/applications');
+export function fetchApplications(signal) {
+  return request('/applications', { signal });
 }
 
 export function createApplicationAPI(formData) {
@@ -98,10 +99,3 @@ export function reviewDocumentAPI(appId, documentStatus) {
 export function documentURL(appId) {
   return `/api/applications/${encodeURIComponent(appId)}/document`;
 }
-
-export const SCHOLARSHIP_OPTIONS = [
-  'HEC Need-Based Scholarship',
-  'Punjab Educational Endowment Fund',
-  'University Merit Support Grant',
-  'Digital Skills Access Scholarship',
-];

@@ -45,17 +45,30 @@ Google accounts and password accounts use their original sign-in method. If an a
 | Second student | `areeba@scholarsecure.demo` | `Student123!` |
 | Officer | `officer@scholarsecure.demo` | `Officer123!` |
 
-Students can use **Dashboard**, **Apply** and **Track**. Officers use **Review queue**. The public landing page links to **Exposure assessment** at `/assessment`.
+Students can use **Dashboard**, **Apply** and **Track**. Officers use **Review queue**. The [SSD exposure assessment](submission/05-wses-assessment.md) is part of the coursework documentation.
+
+## Scholarship deadlines
+
+Scholarship deadlines are calendar dates in `Asia/Karachi` (Pakistan Standard Time). A scholarship stays open through its deadline date and closes when the next day starts in Karachi. The browser and API use the same catalog and date rule. The API uses the server clock when it accepts a submission. Existing applications remain available after a scholarship closes.
 
 ## Repeat verification
 
-With the seeded server and frontend running:
+Use a dedicated local database with the demo seed. The verification server fixes the scholarship date to 10 December 2026, the last day of the Digital Skills Access Scholarship. Session expiry still uses real time. Build the app and start the verification server with the configured local database and session settings:
 
 ```bash
+npm run build
+(cd server && SERVE_FRONTEND=1 GOOGLE_CLIENT_ID= node --experimental-test-module-mocks --import ../tests/scholarship-clock.mjs index.js)
+```
+
+From another terminal:
+
+```bash
+export SCHOLARSECURE_BROWSER_URL=http://127.0.0.1:5000
+export SCHOLARSECURE_EVIDENCE="$(mktemp -d)"
 npm run test:backend
 npx playwright install chromium
 npm run test:browser
-npm run build
+npm run test:portal
 npm run test:signup
 ```
 

@@ -11,7 +11,8 @@
     "server:seed": "cd server && node seed.js",
     "test:backend": "node tests/security.mjs",
     "test:browser": "node tests/browser.mjs",
-    "test:signup": "node tests/signup.mjs"
+    "test:signup": "node tests/signup.mjs",
+    "test:portal": "node tests/student-portal.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

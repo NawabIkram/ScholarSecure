@@ -1,6 +1,7 @@
 import { Mail } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { exceedsPasswordLimit, PASSWORD_TOO_LONG } from '../../server/passwordPolicy.js';
 import AuthLayout from '../components/AuthLayout';
 import GoogleSignIn from '../components/GoogleSignIn';
 import PasswordField from '../components/PasswordField';
@@ -27,8 +28,11 @@ export default function Login() {
     if (busy) return;
     setError('');
     const address = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) || address.length > 200 ||
-        !password || new TextEncoder().encode(password).length > 72) {
+    if (exceedsPasswordLimit(password)) {
+      setError(PASSWORD_TOO_LONG);
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) || address.length > 200 || !password) {
       setError('Enter a valid email and password.');
       return;
     }
@@ -53,9 +57,7 @@ export default function Login() {
   return (
     <AuthLayout>
       <div className="login-heading">
-        <span className="eyebrow">Secure access</span>
-        <h2>Sign in to ScholarSecure</h2>
-        <p>Your credentials are verified against the backend. Passwords are never stored in plaintext.</p>
+        <h1>Sign in to ScholarSecure</h1>
       </div>
 
       <form onSubmit={handleSubmit} noValidate>

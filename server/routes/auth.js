@@ -7,6 +7,7 @@ import { body, validationResult } from 'express-validator';
 import GoogleChallenge from '../models/GoogleChallenge.js';
 import User from '../models/User.js';
 import Session from '../models/Session.js';
+import { exceedsPasswordLimit, MIN_SIGNUP_PASSWORD_LENGTH, PASSWORD_TOO_LONG } from '../passwordPolicy.js';
 import { authenticate, cookieOptions, profile, readCookie, SESSION_COOKIE } from '../middleware/auth.js';
 
 const router = Router();
@@ -33,14 +34,15 @@ const emailValidation = body('email').isString().bail().trim().toLowerCase()
   .isLength({ max: 200 }).isEmail();
 const loginValidation = [
   emailValidation,
-  body('password').isString().bail()
-    .custom((value) => Buffer.byteLength(value) >= 1 && Buffer.byteLength(value) <= 72),
+  body('password').isString().bail().notEmpty().bail()
+    .custom((value) => !exceedsPasswordLimit(value)).withMessage(PASSWORD_TOO_LONG),
 ];
 const signupValidation = [
   body('name').isString().bail().trim().isLength({ min: 1, max: 100 }),
   emailValidation,
   body('password').isString().bail()
-    .custom((value) => [...value].length >= 12 && Buffer.byteLength(value) <= 72),
+    .custom((value) => !exceedsPasswordLimit(value)).withMessage(PASSWORD_TOO_LONG).bail()
+    .custom((value) => [...value].length >= MIN_SIGNUP_PASSWORD_LENGTH),
 ];
 
 async function startSession(res, user, status = 200) {
@@ -65,7 +67,8 @@ router.post('/signup', signupLimit, signupValidation, async (req, res, next) => 
   if (errors.name) return res.status(400).json({ message: 'Enter a name of 1 to 100 characters.' });
   if (errors.email) return res.status(400).json({ message: 'Enter a valid email address.' });
   if (errors.password) {
-    return res.status(400).json({ message: 'Use a password with at least 12 characters and at most 72 UTF-8 bytes.' });
+    return res.status(400).json({ message: errors.password.msg === PASSWORD_TOO_LONG
+      ? PASSWORD_TOO_LONG : `Use at least ${MIN_SIGNUP_PASSWORD_LENGTH} characters.` });
   }
 
   try {
@@ -152,8 +155,10 @@ router.post('/google', loginLimit, async (req, res, next) => {
 });
 
 router.post('/login', loginLimit, loginValidation, async (req, res, next) => {
-  if (!validationResult(req).isEmpty()) {
-    return res.status(400).json({ message: 'Enter a valid email and password.' });
+  const errors = validationResult(req).mapped();
+  if (errors.email || errors.password) {
+    return res.status(400).json({ message: errors.password?.msg === PASSWORD_TOO_LONG
+      ? PASSWORD_TOO_LONG : 'Enter a valid email and password.' });
   }
 
   try {

@@ -4,7 +4,7 @@ Rows consume the column services. **R** indicates a direct runtime dependency. *
 
 | Consumer | React navigation | Session service | Application service | Document handling | MongoDB |
 |---|---|---|---|---|---|
-| Public homepage and WSES | R | — | — | — | — |
+| Public homepage | R | — | — | — | — |
 | Sign-in and route guard | R | R | — | — | — |
 | Student submission | R | R | R | C | — |
 | Student tracking | R | R | R | C | — |

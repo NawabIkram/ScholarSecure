@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { SCHOLARSHIPS } from '../scholarships.js';
 
 const applicationSchema = new mongoose.Schema(
   {
@@ -22,12 +23,7 @@ const applicationSchema = new mongoose.Schema(
     scholarship: {
       type: String,
       required: true,
-      enum: [
-        'HEC Need-Based Scholarship',
-        'Punjab Educational Endowment Fund',
-        'University Merit Support Grant',
-        'Digital Skills Access Scholarship',
-      ],
+      enum: SCHOLARSHIPS.map(({ title }) => title),
     },
     studyLevel: {
       type: String,

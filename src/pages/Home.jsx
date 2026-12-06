@@ -11,7 +11,6 @@ export default function Home() {
         <nav className="site-nav" aria-label="Primary navigation">
           <a href="#how-it-works">How it works</a>
           <a href="#security">Security</a>
-          <Link to="/assessment">Exposure assessment</Link>
           <Link to="/login" className="nav-login">Sign in</Link>
         </nav>
       </header>
@@ -31,16 +30,15 @@ export default function Home() {
               <a href="#how-it-works" className="button button-ghost">See how it works</a>
             </div>
             <div className="trust-row">
-              <span><ShieldCheck size={16} /> Role-aware access</span>
+              <span><ShieldCheck size={16} /> Private applications</span>
               <span><LockKeyhole size={16} /> Security-first design</span>
               <span><FileCheck2 size={16} /> Document verification workflow</span>
             </div>
           </div>
 
-          <div className="hero-panel" aria-label="Scholarship application summary preview">
-            <div className="panel-kicker">Application overview</div>
+          <div className="hero-panel" aria-label="Example application">
+            <div className="panel-kicker">Example application</div>
             <div className="hero-stat">
-              <span>Current application</span>
               <strong>HEC Need-Based Scholarship</strong>
               <div className="progress-track"><span style={{ width: '68%' }} /></div>
               <small>Document review in progress</small>
@@ -88,8 +86,8 @@ export default function Home() {
           </div>
           <div className="security-points">
             <p><strong>Least data collection.</strong> Student screens ask only for information needed for the scholarship workflow.</p>
-            <p><strong>Clear role boundaries.</strong> The backend checks your role and limits students to their own records.</p>
-            <p><strong>Session and document controls.</strong> ScholarSecure uses bcrypt, revocable sessions, and file checks for supporting evidence.</p>
+            <p><strong>Private applications.</strong> You can view your own records, and scholarship officers can review submitted applications.</p>
+            <p><strong>Controlled document access.</strong> Only you and scholarship officers can open your supporting documents.</p>
           </div>
         </section>
       </main>

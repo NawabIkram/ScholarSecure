@@ -7,7 +7,6 @@ import StudentDashboard from './pages/StudentDashboard';
 import OfficerDashboard from './pages/OfficerDashboard';
 import SubmitApplication from './pages/SubmitApplication';
 import TrackApplications from './pages/TrackApplications';
-import Assessment from './pages/Assessment';
 import { clearLegacyStorage, fetchCurrentUser, getCurrentUser } from './api';
 import './activity3.css';
 
@@ -32,7 +31,6 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/assessment" element={<Assessment />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/dashboard" element={<ProtectedRoute role="student"><StudentDashboard /></ProtectedRoute>} />

@@ -62,7 +62,7 @@ The original API's baseline behavior is documented in the [before evidence](evid
 
 ## Part C — Updated activities and group demonstration
 
-The [submission index](README.md) links to all seven updated activity write-ups and the setup files. The WSES dashboard runs inside ScholarSecure at `/assessment`. The [project README](../README.md) explains local launch, setup and repeat verification.
+The [submission index](README.md) links to all seven activity write-ups and the setup files. The [WSES assessment](05-wses-assessment.md) records the scores and links to the original dashboard evidence. The [project README](../README.md) explains local launch, setup and repeat verification.
 
 | Member | Assignment demonstrated | Evidence to review during the individual demonstration |
 |---|---|---|

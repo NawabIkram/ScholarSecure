@@ -1,6 +1,7 @@
 import { Mail, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { exceedsPasswordLimit, MIN_SIGNUP_PASSWORD_LENGTH, PASSWORD_TOO_LONG } from '../../server/passwordPolicy.js';
 import { getCurrentUser, signupAPI } from '../api';
 import AuthLayout from '../components/AuthLayout';
 import GoogleSignIn from '../components/GoogleSignIn';
@@ -24,9 +25,8 @@ export default function Signup() {
     const email = fields.get('email').trim();
     const password = fields.get('password');
     if (!name) return setError('Enter your full name.');
-    if ([...password].length < 12 || new TextEncoder().encode(password).length > 72) {
-      return setError('Use a password with at least 12 characters and at most 72 UTF-8 bytes.');
-    }
+    if (exceedsPasswordLimit(password)) return setError(PASSWORD_TOO_LONG);
+    if ([...password].length < MIN_SIGNUP_PASSWORD_LENGTH) return setError(`Use at least ${MIN_SIGNUP_PASSWORD_LENGTH} characters.`);
     if (password !== fields.get('confirmPassword')) return setError('Passwords do not match.');
 
     setBusy('email');
@@ -44,7 +44,6 @@ export default function Signup() {
     <AuthLayout signup>
       <div className="login-heading">
         <h1>Create your student account</h1>
-        <p>Sign up with email or use your Google account.</p>
       </div>
 
       <form onSubmit={handleSubmit}>
@@ -61,7 +60,7 @@ export default function Signup() {
         </div>
 
         <PasswordField name="password" autoComplete="new-password" aria-describedby="password-hint" required />
-        <p id="password-hint" className="auth-hint">Use at least 12 characters. The maximum is 72 UTF-8 bytes.</p>
+        <p id="password-hint" className="auth-hint">Use at least {MIN_SIGNUP_PASSWORD_LENGTH} characters.</p>
         <PasswordField label="Confirm password" id="confirm-password" name="confirmPassword" autoComplete="new-password" required />
 
         {error && <div className="form-error" role="alert">{error}</div>}

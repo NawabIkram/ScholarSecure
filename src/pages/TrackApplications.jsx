@@ -1,50 +1,24 @@
-import { ChevronDown, ChevronUp, FileSearch, Search, ShieldCheck } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { ChevronDown, ChevronUp, FileSearch, Search } from 'lucide-react';
+import { useState } from 'react';
+import NoApplications from '../components/NoApplications';
 import Topbar from '../components/Topbar';
-import { documentURL, fetchApplications } from '../api';
+import { documentURL } from '../api';
+import useApplications from '../useApplications';
 
 export default function TrackApplications() {
-  const [applications, setApplications] = useState([]);
+  const { applications, status: loadStatus, retry } = useApplications();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('All');
   const [expandedId, setExpandedId] = useState(null);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const data = await fetchApplications();
-        setApplications(data);
-      } catch (err) {
-        setError(err.message || 'Failed to load applications.');
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-  }, []);
-
-  const filtered = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    return applications.filter((item) => {
-      const matchesQuery = !normalized || `${item.appId} ${item.scholarship} ${item.status}`.toLowerCase().includes(normalized);
-      const matchesStatus = status === 'All' || item.status === status;
-      return matchesQuery && matchesStatus;
-    });
-  }, [applications, query, status]);
-
-  function handleQuery(event) {
-    const value = event.target.value;
-    if (value.length > 60) {
-      setError('Search text is limited to 60 characters.');
-      return;
-    }
-    setError('');
-    setQuery(value);
-  }
+  const normalizedQuery = query.trim().toLowerCase();
+  const filtersActive = Boolean(normalizedQuery) || status !== 'All';
+  const filtered = applications.filter((item) =>
+    (status === 'All' || item.status === status) &&
+    `${item.appId} ${item.scholarship} ${item.status}`.toLowerCase().includes(normalizedQuery)
+  );
 
   const statuses = ['All', ...new Set(applications.map((item) => item.status))];
+  if (!statuses.includes(status)) statuses.push(status);
 
   return (
     <div className="dashboard-shell">
@@ -56,20 +30,30 @@ export default function TrackApplications() {
             <h1>Search and track applications</h1>
             <p>Find your applications by reference, scholarship or status and open a record for more details.</p>
           </div>
-          <div className="secure-status"><ShieldCheck size={18} /> Your records only</div>
         </section>
 
         <section className="module-card tracking-panel">
           <div className="tracking-toolbar">
-            <div className="module-search"><Search size={18} /><input value={query} onChange={handleQuery} placeholder="Search reference, scholarship or status" /></div>
+            <div className="module-search"><Search size={18} aria-hidden="true" /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={60} aria-label="Search applications" placeholder="Search reference, scholarship or status" /></div>
             <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Filter by status">
               {statuses.map((item) => <option key={item}>{item}</option>)}
             </select>
           </div>
-          {error && <div className="module-feedback error" role="alert">{error}</div>}
-          {loading && <div className="notice-box">Loading applications from server…</div>}
+          {filtersActive && <button type="button" className="button button-ghost clear-filters" onClick={() => {
+            setQuery('');
+            setStatus('All');
+          }}>Clear filters</button>}
+          {loadStatus === 'loading' && <p className="notice-box" role="status">Loading applications…</p>}
+          {loadStatus === 'error' && <div className="application-load-error">
+            <div className="module-feedback error" role="alert">Couldn’t load applications.</div>
+            <button type="button" className="button button-ghost" onClick={retry}>Try again</button>
+          </div>}
+          {loadStatus === 'loaded' && applications.length === 0 && <NoApplications />}
+          {loadStatus === 'loaded' && applications.length > 0 && filtered.length === 0 && (
+            <div className="empty-state" role="status"><FileSearch size={24} /><strong>No applications match your filters</strong><span>Try a different search or status.</span></div>
+          )}
 
-          <div className="result-count"><strong>{filtered.length}</strong> matching application{filtered.length === 1 ? '' : 's'}</div>
+          {filtered.length > 0 && <div className="result-count" role="status"><strong>{filtered.length}</strong> {filtersActive && 'matching '}application{filtered.length === 1 ? '' : 's'}</div>}
           <div className="tracking-list">
             {filtered.map((item) => {
               const expanded = expandedId === item.appId;
@@ -98,7 +82,6 @@ export default function TrackApplications() {
                 </article>
               );
             })}
-            {!loading && filtered.length === 0 && <div className="empty-state"><FileSearch size={24} /><strong>No application found</strong><span>Try another reference, scholarship name or status filter.</span></div>}
           </div>
         </section>
       </main>
